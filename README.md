@@ -217,4 +217,16 @@ Error Connection Failed:
 - Data is transferred **incrementally**, avoiding duplicate processing
 - The process is **automated** using triggers for scheduled execution
 
----
+## 📊 Incremental Scenario (Testing)
+
+1. Both Records are Load
+   ![Orders](./screenshots/ss25.png)
+
+2. New Record Added to Orders table
+   ![New](./screenshots/ss26.png)
+
+3. Manually Trigger the Pipeline
+   ![pipeline trigger](./screenshots/ss27.png)
+
+4. Successfully Add the latest data to Orders_dim table
+   ![Orders dim](./screenshots/ss28.png)
