@@ -161,26 +161,55 @@ Error Connection Failed:
 
 ### STEP8️⃣: Create Pipeline & Lookup Activity
 
-- Create a new **pipeline**: `Incremental-load-pl`
-- Add **Lookup Activity** to fetch the latest `order_date` from `order_dim`
+1. Next, hover your mouse over **Pipelines** section. Three dots (...) will appear—click on it and choose the **New pipeline**
+2. Name the pipeline `Incremental-load-pl`
+3. After that, search for **Lookup** activity in the Activities panel, drag it to the design area on the right, and rename this activity to `lookup-orders_dim-tbl`
+   ![lookup-orders_dim_tbl](./screenshots/ss14.png)
+4. Finally, click on the **Settings** tab to proceed with configuration
+5. On the settings Tab, choose the `oder_dim_tbl_ds` dataset that we created earlier
+   ![lookup-orders_dim_tbl](./screenshots/ss15.png)
+6. Then, click on **Preview data** to display two records from the `order_dim` table
+   ![preview data](./screenshots/ss16.png)
+7. Since we need the most recent order_date (i.e., the MAX(order_date)), select the **Query** option and enter the given query in the text field, as shown.
+   ```SQL
+   SELECT MAX(order_date) as most_recent_ord_date
+   FROM [dbo].[orders_dim];
+   ```
+   ![Query](./screenshots/ss17.png)
 
-### STEP9️⃣: Add Copy Data Activity
+### STEP9️⃣: Create Copy Data Activity
 
-- Drag **Copy Data Activity** and connect it to Lookup Activity
-- Set **source dataset**: `order_tbl_ds`
-- Apply filter: Copy only `order_date > max(order_date)` from Lookup
+- Purpose: Retrieve latest order_date from Source table.
 
-### STEP🔟: Configure & Run Pipeline
+1. Click **Preview data** again and this time, latest or max(order_date) value will be displayed from `orders_dim` table
+   ![Preview data](./screenshots/ss18.png)
+2. Go to the activities section, find **Copy Data**, drag it next to the **Lookup** activity, and connect the two as shown
+   ![Copy Data](./screenshots/ss19.png)
 
-- Configure dynamic content for **incremental load**
-- Enable **First Row Only** in Lookup (to fetch a single max `order_date` value)
-- **Trigger pipeline execution** and validate data loading
+### STEP🔟: Configure Copy Activity
 
-### STEP1️⃣1️⃣: Schedule Automated Runs
+1. Rename the copy activity to **copy-incremental-data** under General tab, then go to **Source** tab, and select `order_tbl_ds` because, we’ll copy new records from the orders table (transactional) into the orders_dim table on a daily basis
+2. Under the Source tab in the Copy activity, select **Query** and click on **Add dynamic content**. We’ll set a condition to load new records from the 'orders' table into 'orders_dim' only if the 'order_date' in 'order' is greater than the maximum 'order_date' in 'order_dim' (fetched via the Lookup activity using the 'max()' function). This condition is crucial before loading any new records into 'order_dim' to ensure incremental loading only
+   ```SQL
+   SELECT order_id, customer_id, product_id, quantity, order_date FROM [dbo].[orders] WHERE order_date > '@{activity('lookup-orders_dim_tbl').output.value[0].most_recent_ord_date}'
+   ```
+   ![Copy Activity source](./screenshots/ss20.png)
+3. After, Go to the Sink tab, in the Copy activity, select the sink dataset as `oder_dim_tbl_ds` dataset
+   ![Copy Activity Sink](./screenshots/ss21.png)
 
-- Go to **Manage** → **Triggers** → **Create New Trigger**
-- Define execution schedule (daily, hourly, etc.)
-- Monitor pipeline execution via **Monitor** tab
+### STEP1️⃣1️⃣: Run Pipeline
+
+1. **Trigger pipeline execution** and validate data loading by top clicking **Add trigger** select Trigger now
+2. After trigger click the **validating** beside Add trigger
+   ![Run Pipeline](./screenshots/ss22.png)
+
+### STEP1️⃣2️⃣: Schedule Automated Runs
+
+1. Go to **Manage** → **Triggers** → **Create New Trigger**
+2. Define execution schedule (daily, hourly, etc.)
+   ![Add Trigger](./screenshots/ss23.png)
+3. Monitor pipeline execution via **Monitor** tab
+   ![Moniter Pipeline](./screenshots/ss24.png)
 
 ## 🎯 Expected Outcome
 
@@ -189,28 +218,3 @@ Error Connection Failed:
 - The process is **automated** using triggers for scheduled execution
 
 ---
-
-## 🙌 Contributing
-
-Contributions are welcome! If you'd like to contribute, please follow these steps:
-
-1. **Fork** the repository.
-2. **Create** a new branch for your feature or bugfix.
-3. **Commit** your changes.
-4. **Submit** a pull request.
-
----
-
-## 📧 Contact
-
-👤 **Prayag Verma**  
-👥 **The University of Texas at Dallas**
-
-🔗 **LinkedIn:** → [linkedin.com/in/prayagv](https://www.linkedin.com/in/prayagv/)  
-🔗 **Portfolio:** → [profile.aimtocode.com](https://profile.aimtocode.com/)
-
-💬 Feel free to **raise an issue** or **contribute via pull requests**!
-
-## 📄 License
-
-This repository is licensed under the [MIT License](LICENSE). Feel free to use, modify, and distribute the code as per the license terms.
