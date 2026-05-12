@@ -29,7 +29,7 @@ The project simulates a real-world enterprise data engineering workflow commonly
 | Azure SQL Database       | Source & Target Databases     |
 | Azure Data Factory (ADF) | ETL Pipeline Orchestration    |
 | SQL                      | Data Transformation & Queries |
-| Azure Portal             | Resource Management           |
+| Resource Manager         | Resource Management           |
 
 ## 🏗️ Architecture
 
@@ -89,42 +89,75 @@ Query Editor Authentication
 
 ### STEP2️⃣: Create Source Tables
 
-- Create three tables: `customers`, `products`, and `orders` using SQL queries **[01_Source.sql](./scripts/01_Source.sql)**.
+- Create three tables: `customers`, `products`, and `orders` using SQL queries **[01_Source.sql](./scripts/01_Source.sql)**
 
 ![Create Source Tables](./screenshots/ss3.png)
 
 ### STEP3️⃣: Create Target Tables
 
-- Create three dimension tables: `customers_dim`, `products_dim`, and `orders_dim` using SQL queries **[02_Target.sql](./scripts/02_Target.sql)**.
+- Create three dimension tables: `customers_dim`, `products_dim`, and `orders_dim` using SQL queries **[02_Target.sql](./scripts/02_Target.sql)**
 
 ![Create Target Tables](./screenshots/ss4.png)
 
 ### STEP4️⃣: Insert Sample Data (Source & Target)
 
-- Insert sample data into `customers`, `products`, and `orders`
+- Insert sample data into `customers`, `products`, and `orders`. This is the query **[03_Insert_Source.sql](./scripts/03_Insert_Source.sql)**
 - Verify using `SELECT` statements
-- Repeat the process for `customers_dim`, `products_dim`, and `orders_dim`
+- Repeat the process for `customers_dim`, `products_dim`, and `orders_dim` This is the query **[04_Insert_Target.sql](./scripts/04_Insert_Target.sql)**
 
 ![Insert Sample Data Source Tables](./screenshots/ss5.png)
-
 ![Create Sample Data Target Tables](./screenshots/ss6.png)
 
 ### STEP5️⃣: Set Up Azure Data Factory (ADF)
 
-- Navigate to **Azure Data Factory** in the Azure Portal
-- Create a new **Data Factory instance** (if not already created)
-- Click on **Launch Studio**
+1. Navigate to Resource Group that created and go to create new resource and search Azure Data Factory in the Marketplace
+2. Create a new Data Factory instance
+3. Launch ADF Studio
+
+Create new instance:
+![Create new instance](./screenshots/ss7.png)
+Overview ADF:
+![Overview ADF](./screenshots/ss8.png)
 
 ### STEP6️⃣: Create Linked Services
 
-- Go to **Manage** → **Linked Services**
-- Click **+ New** → Select `Azure SQL Database`
-- Configure connection settings and save
+1. Go to **Manage** → **Linked Services**
+2. Click **+ New** → In the search bar, search Azure SQL and Select **Azure SQL Database**
+3. Configure settings
+4. Test connection before saving
+
+Linked Service Azure SQL Database:
+![Linked Service](./screenshots/ss9.png)
+Configure Settings:
+![Settings](./screenshots/ss10.png)
+
+**Error Handling**
+
+- If the Test connection failed checked the Error details
+- It show client IP address is not allowed, to fix this followed the exact steps,
+  1.  Go to your SQL Server when that created SQL Database
+  2.  Inside your SQL Server go to Security → Networking
+  3.  Under Firewall rules add,
+      - Rule Name as ADFAccess
+      - Start IP & End IP as give the client ip address that error showed
+  4.  Then click Save.
+
+Error Connection Failed:
+![Connection failed](./screenshots/ss11.png)
 
 ### STEP7️⃣: Create Datasets
 
-- Go to **Author** → **Datasets**
-- Create datasets for `order_dim` and `order` tables
+1. Go to **Author** → **Datasets** and create new dataset
+2. In the search bar, search Azure SQL and Select **Azure SQL Database**
+3. Name the dataset as `orders_dim_tbl_ds`’, select the Linked Service you created earlier
+4. Pick the `dbo.order_dim` table from the dropdown
+5. Follow the same steps and create another datasets name it as `orders_tbl_ds` for `dbo.orders`
+6. Finally, save your changes by clicking **Publish all** option visible at the top
+
+`orders_dim_tbl_ds` dataset
+![orders_dim_tbl_ds](./screenshots/ss12.png)
+`orders_tbl_ds` dataset
+![orders_tbl_ds](./screenshots/ss13.png)
 
 ### STEP8️⃣: Create Pipeline & Lookup Activity
 
