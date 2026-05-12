@@ -89,19 +89,25 @@ Query Editor Authentication
 
 ### STEP2️⃣: Create Source Tables
 
-- Create three tables: `customers`, `products`, and `orders` using SQL queries
--
+- Create three tables: `customers`, `products`, and `orders` using SQL queries **[01_Source.sql](./scripts/01_Source.sql)**.
+
+![Create Source Tables](./screenshots/ss3.png)
 
 ### STEP3️⃣: Create Target Tables
 
-- Create three dimension tables: `customers_dim`, `products_dim`, and `orders_dim`
--
+- Create three dimension tables: `customers_dim`, `products_dim`, and `orders_dim` using SQL queries **[02_Target.sql](./scripts/02_Target.sql)**.
+
+![Create Target Tables](./screenshots/ss4.png)
 
 ### STEP4️⃣: Insert Sample Data (Source & Target)
 
 - Insert sample data into `customers`, `products`, and `orders`
 - Verify using `SELECT` statements
 - Repeat the process for `customers_dim`, `products_dim`, and `orders_dim`
+
+![Insert Sample Data Source Tables](./screenshots/ss5.png)
+
+![Create Sample Data Target Tables](./screenshots/ss6.png)
 
 ### STEP5️⃣: Set Up Azure Data Factory (ADF)
 
