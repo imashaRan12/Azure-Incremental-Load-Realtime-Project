@@ -22,6 +22,15 @@ The project simulates a real-world enterprise data engineering workflow commonly
 - Reporting pipelines
 - Business intelligence solutions
 
+## 🚀 Technology Used
+
+| Technology               | Purpose                       |
+| ------------------------ | ----------------------------- |
+| Azure SQL Database       | Source & Target Databases     |
+| Azure Data Factory (ADF) | ETL Pipeline Orchestration    |
+| SQL                      | Data Transformation & Queries |
+| Azure Portal             | Resource Management           |
+
 ## 🏗️ Architecture
 
 - **Source**: Azure SQL Database (Transactional DB)
@@ -29,21 +38,64 @@ The project simulates a real-world enterprise data engineering workflow commonly
 - **ETL Tool**: Azure Data Factory (ADF)
 - **Incremental Strategy**: Using `MAX(order_date)` to fetch only new records
 
-## 🔧 Steps to Implement
+## 📖 Business Problem
 
-### STEP1️⃣: Login to Azure SQL Database
+Traditional ETL pipelines reload the entire dataset during every execution. This creates:
 
-- Sign in to **Azure Portal**
-- Navigate to **SQL Database** and open an existing or create a new one
-- Click on **Query Editor (preview)** and login with credentials
+- Duplicate processing
+- Increased execution time
+- High database workload
+- Higher cloud costs
+
+To solve this issue, this project implements Incremental Loading, where only records newer than the latest processed `order_date` are transferred.
+
+## 🔄 Incremental Loading Logic
+
+The pipeline follows this workflow:
+
+1. Retrieve the latest order_date from the target table (orders_dim)
+2. Store the value using a Lookup Activity
+3. Use the retrieved value dynamically in the Copy Activity
+4. Copy only records where:
+
+```SQL
+order_date > MAX(order_date)
+```
+
+This ensures:
+
+- No duplicate records
+- Faster execution
+- Efficient real-time synchronization
+
+## ⚙️ Step-by-Step Implementation
+
+### STEP1️⃣: Create Azure SQL Database
+
+1. Login to Azure Portal
+2. Create a Resource Group
+3. Create Azure SQL Database
+4. Configure:
+   - Server Name
+   - Authentication
+   - Firewall Rules
+5. Open Query Editor
+
+Create Azure SQL DB
+![Azure SQL DB](./screenshots/ss1.png)
+
+Query Editor Authentication
+![Query Editor Authentication](./screenshots/ss2.png)
 
 ### STEP2️⃣: Create Source Tables
 
 - Create three tables: `customers`, `products`, and `orders` using SQL queries
+-
 
 ### STEP3️⃣: Create Target Tables
 
 - Create three dimension tables: `customers_dim`, `products_dim`, and `orders_dim`
+-
 
 ### STEP4️⃣: Insert Sample Data (Source & Target)
 
