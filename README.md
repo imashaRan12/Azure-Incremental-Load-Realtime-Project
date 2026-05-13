@@ -31,12 +31,9 @@ The project simulates a real-world enterprise data engineering workflow commonly
 | SQL                      | Data Transformation & Queries |
 | Resource Manager         | Resource Management           |
 
-## 🏗️ Architecture
+## 🏗️ Architecture Diagram
 
-- **Source**: Azure SQL Database (Transactional DB)
-- **Target**: Azure SQL Database (Analytical DB)
-- **ETL Tool**: Azure Data Factory (ADF)
-- **Incremental Strategy**: Using `MAX(order_date)` to fetch only new records
+![Architecture](./architecture-diagram.png)
 
 ## 📖 Business Problem
 
